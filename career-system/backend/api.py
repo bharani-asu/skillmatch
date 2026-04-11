@@ -19,6 +19,7 @@ from __future__ import annotations
 import json
 import logging
 import sys
+import traceback
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -261,26 +262,36 @@ async def parse_resume_file(file: UploadFile = File(...)) -> Dict[str, Any]:
 @app.post("/api/match-roles")
 def match_roles(req: MatchRolesRequest) -> Dict[str, Any]:
     """Given candidate skills, return ranked matching roles."""
-    from agent_role_matcher import RoleMatcher
+    try:
+        from agent_role_matcher import RoleMatcher
 
-    # Build a synthetic candidate dict
-    candidate = {
-        "resume_id": -1,
-        "normalized_skills": req.skills,
-        "skill_scores": {s: 1.0 for s in req.skills},
-    }
+        candidate = {
+            "resume_id": -1,
+            "normalized_skills": req.skills,
+            "skill_scores": {s: 1.0 for s in req.skills},
+        }
 
-    cluster_profiles = None
-    if _state.get("clustering"):
-        cluster_profiles = _state["clustering"].get("cluster_profiles")
+        cluster_profiles = None
+        if _state.get("clustering"):
+            cluster_profiles = _state["clustering"].get("cluster_profiles")
 
-    matcher = RoleMatcher(
-        job_descriptions=_state["jds"],
-        cluster_profiles=cluster_profiles,
-    )
+        matcher = RoleMatcher(
+            job_descriptions=_state["jds"],
+            cluster_profiles=cluster_profiles,
+        )
 
-    matches = matcher.match(candidate, top_k=req.top_k)
-    return {"matches": matches}
+        matches = matcher.match(candidate, top_k=req.top_k)
+        return {"matches": matches}
+    except Exception as exc:
+        logger.exception("match-roles failed")
+        raise HTTPException(
+            status_code=500,
+            detail={
+                "message": str(exc),
+                "type": exc.__class__.__name__,
+                "traceback": traceback.format_exc(limit=5),
+            },
+        )
 
 
 @app.post("/api/skill-gap")
