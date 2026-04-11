@@ -1,10 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
-    "app.py": {
-      "maxDuration": 60,
-      "includeFiles": "career-system/backend/**/*.json"
-    },
     "api/*.py": {
       "maxDuration": 60,
       "includeFiles": "career-system/backend/**/*.json"
