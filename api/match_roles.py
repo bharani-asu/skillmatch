@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import json
+import importlib.util
 from pathlib import Path
 from typing import Any
 
@@ -9,7 +9,7 @@ from pydantic import BaseModel
 
 
 APP_DIR = Path.cwd()
-JOB_DESCRIPTIONS_PATH = APP_DIR / "career-system" / "backend" / "job_descriptions.json"
+JOB_DESCRIPTIONS_MODULE_PATH = APP_DIR / "career-system" / "backend" / "job_descriptions.py"
 
 
 class MatchRolesRequest(BaseModel):
@@ -18,8 +18,13 @@ class MatchRolesRequest(BaseModel):
 
 
 def _load_job_descriptions() -> list[dict[str, Any]]:
-    with open(JOB_DESCRIPTIONS_PATH, encoding="utf-8") as fh:
-        return json.load(fh)
+    spec = importlib.util.spec_from_file_location("skillmatch_job_descriptions", JOB_DESCRIPTIONS_MODULE_PATH)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"Could not load job descriptions module from {JOB_DESCRIPTIONS_MODULE_PATH}")
+
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return list(module.JOB_DESCRIPTIONS)
 
 
 def _basic_match_roles(skills: list[str], top_k: int) -> list[dict[str, Any]]:
@@ -60,9 +65,9 @@ app = FastAPI()
 def healthcheck() -> dict[str, Any]:
     return {
         "ok": True,
-        "job_descriptions_exists": JOB_DESCRIPTIONS_PATH.exists(),
-        "job_descriptions_path": str(JOB_DESCRIPTIONS_PATH),
-        "count": len(_load_job_descriptions()) if JOB_DESCRIPTIONS_PATH.exists() else 0,
+        "job_descriptions_exists": JOB_DESCRIPTIONS_MODULE_PATH.exists(),
+        "job_descriptions_path": str(JOB_DESCRIPTIONS_MODULE_PATH),
+        "count": len(_load_job_descriptions()) if JOB_DESCRIPTIONS_MODULE_PATH.exists() else 0,
     }
 
 

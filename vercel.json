@@ -1,11 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "functions": {
-    "api/match_roles.py": {
-      "maxDuration": 60,
-      "includeFiles": "career-system/backend/**/*.json"
-    }
-  },
   "rewrites": [
     {
       "source": "/port/5000/api/match-roles",
