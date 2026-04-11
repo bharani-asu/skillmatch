@@ -18,7 +18,6 @@ from __future__ import annotations
 
 import json
 import logging
-import os
 import sys
 import traceback
 from pathlib import Path
@@ -294,30 +293,7 @@ async def parse_resume_file(file: UploadFile = File(...)) -> Dict[str, Any]:
 def match_roles(req: MatchRolesRequest) -> Dict[str, Any]:
     """Given candidate skills, return ranked matching roles."""
     try:
-        # Use a lightweight pure-Python matcher on Vercel to avoid serverless
-        # runtime issues with heavier research-oriented modules.
-        if os.environ.get("VERCEL"):
-            matches = _basic_match_roles(req.skills, _state["jds"], req.top_k)
-            return {"matches": matches}
-
-        from agent_role_matcher import RoleMatcher
-
-        candidate = {
-            "resume_id": -1,
-            "normalized_skills": req.skills,
-            "skill_scores": {s: 1.0 for s in req.skills},
-        }
-
-        cluster_profiles = None
-        if _state.get("clustering"):
-            cluster_profiles = _state["clustering"].get("cluster_profiles")
-
-        matcher = RoleMatcher(
-            job_descriptions=_state["jds"],
-            cluster_profiles=cluster_profiles,
-        )
-
-        matches = matcher.match(candidate, top_k=req.top_k)
+        matches = _basic_match_roles(req.skills, _state["jds"], req.top_k)
         return {"matches": matches}
     except Exception as exc:
         logger.exception("match-roles failed")
