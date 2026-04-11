@@ -8,7 +8,7 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 
 
-APP_DIR = Path(__file__).resolve().parent.parent
+APP_DIR = Path.cwd()
 JOB_DESCRIPTIONS_PATH = APP_DIR / "career-system" / "backend" / "job_descriptions.json"
 
 
@@ -54,6 +54,16 @@ def _basic_match_roles(skills: list[str], top_k: int) -> list[dict[str, Any]]:
 
 
 app = FastAPI()
+
+
+@app.get("/")
+def healthcheck() -> dict[str, Any]:
+    return {
+        "ok": True,
+        "job_descriptions_exists": JOB_DESCRIPTIONS_PATH.exists(),
+        "job_descriptions_path": str(JOB_DESCRIPTIONS_PATH),
+        "count": len(_load_job_descriptions()) if JOB_DESCRIPTIONS_PATH.exists() else 0,
+    }
 
 
 @app.post("/")
