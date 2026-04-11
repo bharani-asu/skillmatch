@@ -1,15 +1,19 @@
 from __future__ import annotations
 
 import importlib.util
+import logging
 from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI
+from fastapi import Request
 from pydantic import BaseModel
 
 
 APP_DIR = Path.cwd()
 JOB_DESCRIPTIONS_MODULE_PATH = APP_DIR / "career-system" / "backend" / "job_descriptions.py"
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger("match_roles_function")
 
 
 class MatchRolesRequest(BaseModel):
@@ -61,6 +65,25 @@ def _basic_match_roles(skills: list[str], top_k: int) -> list[dict[str, Any]]:
 app = FastAPI()
 
 
+@app.middleware("http")
+async def log_requests(request: Request, call_next):
+    logger.info(
+        "match_roles_function: request method=%s path=%s content_length=%s cwd=%s job_desc_exists=%s",
+        request.method,
+        request.url.path,
+        request.headers.get("content-length", "unknown"),
+        Path.cwd(),
+        JOB_DESCRIPTIONS_MODULE_PATH.exists(),
+    )
+    response = await call_next(request)
+    logger.info(
+        "match_roles_function: response status=%s path=%s",
+        response.status_code,
+        request.url.path,
+    )
+    return response
+
+
 @app.get("/")
 def healthcheck() -> dict[str, Any]:
     return {
@@ -73,4 +96,10 @@ def healthcheck() -> dict[str, Any]:
 
 @app.post("/")
 def match_roles(req: MatchRolesRequest) -> dict[str, Any]:
+    logger.info(
+        "match_roles_function: skills_count=%s top_k=%s sample_skills=%s",
+        len(req.skills),
+        req.top_k,
+        req.skills[:8],
+    )
     return {"matches": _basic_match_roles(req.skills, req.top_k)}

@@ -19,6 +19,7 @@ from __future__ import annotations
 import json
 import logging
 import sys
+import time
 import traceback
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -67,6 +68,35 @@ class StripPortPrefixMiddleware(BaseHTTPMiddleware):
 
 
 app.add_middleware(StripPortPrefixMiddleware)
+
+
+@app.middleware("http")
+async def log_requests(request: Request, call_next):
+    started = time.time()
+    logger.info(
+        "request:start method=%s path=%s content_length=%s",
+        request.method,
+        request.url.path,
+        request.headers.get("content-length", "unknown"),
+    )
+    try:
+        response = await call_next(request)
+        logger.info(
+            "request:end method=%s path=%s status=%s duration_ms=%s",
+            request.method,
+            request.url.path,
+            response.status_code,
+            round((time.time() - started) * 1000, 1),
+        )
+        return response
+    except Exception:
+        logger.exception(
+            "request:error method=%s path=%s duration_ms=%s",
+            request.method,
+            request.url.path,
+            round((time.time() - started) * 1000, 1),
+        )
+        raise
 
 # ── Startup: load pre-computed data ─────────────────────────────────────────
 
@@ -121,6 +151,13 @@ def load_state() -> None:
         _state["summary"] = None
 
     logger.info("Startup complete.")
+    logger.info(
+        "startup: jds=%s clustering=%s rules=%s evaluation=%s",
+        len(_state.get("jds", [])),
+        _state.get("clustering") is not None,
+        _state.get("rules") is not None,
+        _state.get("evaluation") is not None,
+    )
 
 
 # ── Request / response models ──────────────────────────────────────────────
@@ -259,6 +296,7 @@ async def parse_resume_file(file: UploadFile = File(...)) -> Dict[str, Any]:
         raise HTTPException(status_code=400, detail="No filename provided.")
 
     contents = await file.read()
+    logger.info("parse-resume-pdf: filename=%s bytes=%s", file.filename, len(contents))
 
     from agent_resume_parser import ResumeParser
     from agent_skill_normalizer import SkillNormalizer
@@ -293,7 +331,15 @@ async def parse_resume_file(file: UploadFile = File(...)) -> Dict[str, Any]:
 def match_roles(req: MatchRolesRequest) -> Dict[str, Any]:
     """Given candidate skills, return ranked matching roles."""
     try:
+        logger.info(
+            "match-roles: skills_count=%s top_k=%s sample_skills=%s jds=%s",
+            len(req.skills),
+            req.top_k,
+            req.skills[:8],
+            len(_state.get("jds", [])),
+        )
         matches = _basic_match_roles(req.skills, _state["jds"], req.top_k)
+        logger.info("match-roles: produced_matches=%s", len(matches))
         return {"matches": matches}
     except Exception as exc:
         logger.exception("match-roles failed")
