@@ -18,8 +18,6 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-import numpy as np
-
 from config import PARAMS, RESULTS_DIR
 
 logger = logging.getLogger(__name__)
@@ -30,7 +28,7 @@ logger = logging.getLogger(__name__)
 
 def _skill_cluster_frequency(
     normalized_resumes: List[Dict],
-    labels: np.ndarray,
+    labels,
 ) -> Dict[int, Dict[str, float]]:
     """Compute per-cluster skill frequency (fraction of resumes that contain each skill).
 
@@ -142,7 +140,7 @@ def compute_gap(
 def compute_gaps_batch(
     candidates: List[Dict],
     jds: List[Dict],
-    labels: np.ndarray,
+    labels,
     normalized_train: List[Dict],
     rules_per_cluster: Dict[int, Dict],
     cluster_profiles: Dict[int, Dict],

@@ -22,9 +22,7 @@ import logging
 import math
 from collections import Counter
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
-
-import numpy as np
+from typing import Dict, List, Optional, Sequence, Tuple
 
 from config import PARAMS, RESULTS_DIR
 
@@ -53,7 +51,7 @@ class RoleMatcher:
         self,
         job_descriptions: Optional[List[Dict]] = None,
         cluster_profiles: Optional[Dict] = None,
-        labels: Optional[np.ndarray] = None,
+        labels: Optional[Sequence[int]] = None,
         training_resumes: Optional[List[Dict]] = None,
     ) -> None:
         self.job_descriptions = job_descriptions or []
