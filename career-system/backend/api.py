@@ -177,6 +177,11 @@ class SkillGapRequest(BaseModel):
     target_jd_id: str
 
 
+ResumeTextRequest.model_rebuild()
+MatchRolesRequest.model_rebuild()
+SkillGapRequest.model_rebuild()
+
+
 def _basic_match_roles(skills: List[str], job_descriptions: List[Dict[str, Any]], top_k: int) -> List[Dict[str, Any]]:
     """Lightweight role matching fallback for constrained runtimes like Vercel."""
     cand_skills = set(skills)
