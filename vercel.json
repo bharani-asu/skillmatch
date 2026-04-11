@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/port/5000/api/match-roles",
+      "destination": "/api/match_roles"
+    },
+    {
+      "source": "/api/match-roles",
+      "destination": "/api/match_roles"
+    }
+  ]
+}
