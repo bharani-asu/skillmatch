@@ -95,7 +95,6 @@ Java Developer, Python Developer, Web Developer, ETL Developer, Business Analyst
 ### Backend
 - **Python 3.12**
 - **FastAPI** + Uvicorn — REST API server
-- **spaCy** (`en_core_web_sm`) — NLP for resume parsing
 - **scikit-learn** — K-Means clustering, TF-IDF baseline, silhouette scoring
 - **mlxtend** — Apriori association rule mining
 - **pdfplumber** — PDF text extraction
@@ -165,11 +164,11 @@ skillmatch-ai/
 sudo apt-get install tesseract-ocr      # Ubuntu/Debian
 brew install tesseract                  # macOS
 
-# Install all Python dependencies
+# Install the lightweight runtime dependencies used by the deployed API
 pip install -r requirements.txt
 
-# Download the spaCy English model
-python -m spacy download en_core_web_sm
+# For local pipeline training/evaluation and OCR image support, install the full stack
+pip install -r requirements-full.txt
 ```
 
 ### Start the Backend
@@ -179,6 +178,10 @@ cd career-system/backend
 python api.py
 # Server starts on http://localhost:5000
 ```
+
+Notes:
+- `requirements.txt` is intentionally deployment-friendly for Vercel.
+- `requirements-full.txt` includes the heavier data-mining stack used by `pipeline.py` and optional OCR support.
 
 ### Access the Frontend
 

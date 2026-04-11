@@ -1,8 +1,8 @@
 """
 agent_resume_parser.py – Agent 1: Resume Parser.
 
-Uses spaCy (en_core_web_sm) + rule-based extraction to parse structured
-information from preprocessed resumes:
+Uses rule-based extraction to parse structured information from preprocessed
+resumes:
   - Skills (via dictionary matching)
   - Years of experience (regex patterns)
   - Education level
@@ -26,24 +26,11 @@ import re
 from pathlib import Path
 from typing import Dict, List, Optional, Union
 
-import spacy
-
 from config import PARAMS
 from skill_dictionary import SkillLookup, load_dictionary
 
 # Supported file extensions
 _IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".bmp", ".tiff", ".tif", ".webp"}
-
-# ── Lazy spaCy loading ──────────────────────────────────────────────────────
-
-_NLP: Optional[spacy.language.Language] = None
-
-
-def _get_nlp() -> spacy.language.Language:
-    global _NLP
-    if _NLP is None:
-        _NLP = spacy.load("en_core_web_sm", disable=["ner", "textcat"])
-    return _NLP
 
 
 # ── Regex patterns ──────────────────────────────────────────────────────────
