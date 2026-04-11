@@ -15,8 +15,6 @@ import re
 import unicodedata
 from typing import Dict, List, Optional, Tuple
 
-import pandas as pd
-
 from config import COLUMN_CATEGORY, COLUMN_JOB_TITLE, COLUMN_TEXT, DATASET_PATH
 
 # ── Section header patterns ─────────────────────────────────────────────────
@@ -55,7 +53,7 @@ _BULLET_RE = re.compile(r"(?:^|\n)\s*(?:[-•●▪◦*]|\d+[.)]\s|[a-zA-Z][.)]\
 # ── Public API ──────────────────────────────────────────────────────────────
 
 
-def load_dataset(path: Optional[str] = None) -> pd.DataFrame:
+def load_dataset(path: Optional[str] = None):
     """Load the resume CSV into a DataFrame.
 
     Args:
@@ -64,6 +62,8 @@ def load_dataset(path: Optional[str] = None) -> pd.DataFrame:
     Returns:
         DataFrame with columns ``category``, ``job_title``, ``Text``.
     """
+    import pandas as pd
+
     path = path or str(DATASET_PATH)
     df = pd.read_csv(path, encoding="utf-8")
     # Drop any fully-empty rows
@@ -175,7 +175,7 @@ def preprocess_single(
     }
 
 
-def preprocess_dataset(df: pd.DataFrame) -> List[Dict]:
+def preprocess_dataset(df) -> List[Dict]:
     """Run preprocessing on the entire DataFrame.
 
     Args:
