@@ -1,0 +1,601 @@
+\documentclass[sigconf]{acmart}
+
+\usepackage{balance}
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage{graphicx}
+
+\settopmatter{printacmref=false, printfolios=false}
+\setcopyright{none}
+\acmDOI{}
+\acmISBN{}
+\acmConference[]{}{}{}
+\acmBooktitle{}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+
+% Suppress mandatory-field warnings for course submission
+\makeatletter
+\def\@ACM@checkaffil{}
+\makeatother
+
+% Bold "Figure X." label, normal weight caption description
+\usepackage[labelfont=bf,textfont=normalfont]{caption}
+% Remove all running heads — acmart + pagestyle{plain} handles this
+
+\title{SkillMatch AI: Intelligent Multi-Agent System for Resume--Job Matching and Skill Gap Mining}
+
+\author{Bharanidharan Maheswaran}
+\affiliation{%
+  \institution{Arizona State University}
+  \city{Tempe}\state{AZ}\country{USA}}
+\email{bmaheswa@asu.edu}
+
+\author{Deepti Ravi Kumar}
+\affiliation{%
+  \institution{Arizona State University}
+  \city{Tempe}\state{AZ}\country{USA}}
+\email{draviku8@asu.edu}
+
+\author{Karthikeyan Murugan}
+\affiliation{%
+  \institution{Arizona State University}
+  \city{Tempe}\state{AZ}\country{USA}}
+\email{kmurug11@asu.edu}
+
+\author{Vineeth Subramaniam Jayasankar}
+\affiliation{%
+  \institution{Arizona State University}
+  \city{Tempe}\state{AZ}\country{USA}}
+\email{vjayasa2@asu.edu}
+
+\begin{document}
+\renewcommand{\shortauthors}{}
+\renewcommand{\shorttitle}{}
+
+% ---------------------------------------------------------------
+\begin{abstract}
+% ---------------------------------------------------------------
+Most automated resume screening systems still rely on keyword overlap or
+shallow text similarity, even though resumes are noisy, inconsistently
+formatted, and often express the same skill in different ways.
+In this project, we present \textbf{SkillMatch AI}, a multi-agent pipeline
+for resume parsing, skill normalization, role matching, and skill gap mining.
+Instead of treating a resume as flat text, the system converts it into a
+structured skill profile, groups similar candidates through clustering, and
+uses association rule mining to generate prioritized upskilling
+recommendations.
+This progress report describes the dataset, system design, methods, and
+preliminary results at the midpoint of the project.
+The data pipeline, resume parsing, normalization, and clustering components
+are complete. Role matching and gap prioritization have reached a functional
+intermediate stage and have been evaluated through preliminary experiments.
+Preliminary experiments indicate that gap recommendations achieve a
+$9.1\times$ coverage improvement over random skill selection, suggesting
+that section-aware extraction and canonical skill normalization provide
+meaningful gains in candidate--role alignment.
+\end{abstract}
+
+\maketitle
+
+\begin{CCSXML}
+<ccs2012>
+  <concept>
+    <concept_id>10002951.10003317.10003347.10003350</concept_id>
+    <concept_desc>Information systems~Recommender systems</concept_desc>
+    <concept_significance>500</concept_significance>
+  </concept>
+  <concept>
+    <concept_id>10010147.10010178.10010187</concept_id>
+    <concept_desc>Computing methodologies~Information extraction</concept_desc>
+    <concept_significance>300</concept_significance>
+  </concept>
+  <concept>
+    <concept_id>10010147.10010257.10010293.10010294</concept_id>
+    <concept_desc>Computing methodologies~Cluster analysis</concept_desc>
+    <concept_significance>300</concept_significance>
+  </concept>
+</ccs2012>
+\end{CCSXML}
+
+\ccsdesc[500]{Information systems~Recommender systems}
+\ccsdesc[300]{Computing methodologies~Information extraction}
+\ccsdesc[300]{Computing methodologies~Cluster analysis}
+
+\keywords{resume parsing, skill normalization, job matching, skill gap analysis,
+association rule mining, clustering, multi-agent systems}
+
+% ---------------------------------------------------------------
+\section{Introduction}
+% ---------------------------------------------------------------
+
+Automated resume screening has become important for organizations that
+need to process large numbers of applicants quickly.
+Yet most deployed systems still rely on keyword matching or cosine
+similarity over raw text, approaches that are easy to run but often miss
+deeper relationships between skills and job requirements~\cite{yu2005,valdez2017}.
+Two problems in particular limit their effectiveness.
+
+First, skill expression is highly variable.
+A candidate may write \textit{PyTorch}, \textit{torch}, or simply describe
+a deep learning project without naming the framework explicitly.
+Treating these as separate tokens produces fragmented candidate profiles
+and can cause genuinely relevant matches to be missed.
+
+Second, not all skill mentions carry equal weight.
+A skill listed in a dedicated \textit{Skills} section should count for
+more than a casual mention buried in an \textit{Education} paragraph.
+Recency matters too: a candidate who used Python last year should rank
+differently from one whose only Python experience is five years old.
+Standard bag-of-words representations ignore both of these
+distinctions~\cite{kara2022}.
+
+\textbf{SkillMatch AI} addresses both problems through a three-stage
+multi-agent pipeline.
+Agent~1 (Resume Parser) segments each resume into named sections and
+extracts skills with section- and recency-weighted scores.
+Agent~2 (Skill Normalizer) maps aliases to canonical forms and
+deduplicates the resulting profile.
+Agent~3 (Role Matcher / Gap Analyzer) ranks job descriptions using
+IDF-weighted skill overlap and identifies prioritized missing skills
+using cluster frequency and association-rule lift.
+
+This report covers the midpoint of the project.
+The core extraction and representation components (ingestion, parsing,
+normalization, and clustering) are complete, while role matching and gap
+scoring have reached a functional intermediate stage and have undergone
+preliminary evaluation on 2,700 held-out resumes.
+The remaining work covers ablation studies to validate individual design
+choices, per-category performance analysis, qualitative case studies, and
+a full evaluation of the web interface end-to-end.
+
+% ---------------------------------------------------------------
+\section{Related Work}
+% ---------------------------------------------------------------
+
+A common early approach to resume analysis was to use rule-based extraction
+pipelines that segmented documents into fields and matched skills against
+handcrafted dictionaries~\cite{yu2005,valdez2017}.
+These systems were useful because they were interpretable and relatively
+easy to debug, but they also struggled when resume formatting varied a lot
+or when skills were implied rather than explicitly listed.
+
+Later work moved toward semantic representations.
+Word2Vec and related embedding models made it easier to capture similarity
+between related terms~\cite{mikolov2013}, and later systems applied
+document or skill embeddings directly to job recommendation~\cite{kara2022,gugnani2020}.
+These methods handle unstructured data better than keyword matching, but
+most still treat resumes as flat documents and ignore internal structure.
+
+More recently, transformer-based models like BERT have been applied to
+extraction and matching~\cite{devlin2019,gan2023,ong2023}.
+Contextual representations improve accuracy, but they also come with
+higher computational cost and reduced interpretability, which is a real
+concern in hiring contexts.
+
+Alongside matching, clustering and graph-based methods have been used to
+find structural patterns in candidate populations~\cite{priyanka2024,amaravathi2024,dave2018}.
+Association rule mining adds another useful angle: by identifying
+frequently co-occurring skill combinations, it can surface missing skills
+that a simple set-difference approach cannot prioritize~\cite{agrawal1994,han2007}.
+Work on LLM-based multi-agent systems also motivates our design choice of
+breaking the pipeline into specialized stages, since this improves
+modularity and makes each component easier to test independently~\cite{li2024}.
+
+Our system draws from all of these threads.
+We keep the interpretability of a structured extraction pipeline, use
+normalization for consistency, apply clustering to find groups of similar
+candidate profiles, and use association rules to prioritize gap
+recommendations.
+Overall, the system sits somewhere between purely rule-based approaches
+and fully end-to-end black-box models.
+
+% ---------------------------------------------------------------
+\section{Data}
+% ---------------------------------------------------------------
+
+\textbf{Resume corpus.}
+We use the Kaggle Resume Dataset~\cite{kaggle2019}, which contains 9,000
+resumes from 9 IT-related job categories.
+Each record includes raw resume text, a category label, and a job title.
+The category labels serve two purposes: they let us stratify the
+train--test split, and they give us a practical ground truth for checking
+whether the system ranks the right job roles highly for each candidate.
+
+We split the data 70/30 by category, giving us 6,300 training resumes and
+2,700 test resumes.
+We use the training set to build cluster profiles, compute IDF statistics,
+and fit the supporting data structures.
+The test set is held out entirely for evaluation.
+
+\textbf{Skill dictionary.}
+We built a hand-curated dictionary that maps 1,008 canonical skill names
+to their known alias variants, producing a vocabulary of 318 unique
+normalized skills after deduplication across the corpus.
+This is essential for normalization: without it, surface variants like
+\textit{JS}, \textit{JavaScript}, and \textit{ECMAScript} stay as separate
+features and fragment the candidate profile.
+
+\textbf{Job descriptions.}
+We curated 25 job postings (18 senior roles and 7 internship roles across
+the same 9 technical categories) as the target corpus for matching.
+Each JD explicitly separates \textit{required} from \textit{preferred}
+skills, which the scoring model uses directly.
+
+The main data challenge is variability.
+Some resumes have clean, labeled sections; others are dense paragraphs or
+free-form text.
+Some candidates list tools explicitly; others describe projects without
+naming the frameworks they used.
+This is exactly why the structured parsing and normalization stages are
+necessary rather than optional.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/pipeline_diagram.png}
+\caption{SkillMatch AI three-agent pipeline. Each stage produces a typed
+output consumed by the next, making individual components independently
+testable and replaceable.}
+\label{fig:pipeline}
+\end{figure}
+
+% ---------------------------------------------------------------
+\section{Methods}
+% ---------------------------------------------------------------
+
+Our pipeline (Figure~\ref{fig:pipeline}) works in stages, progressively
+converting noisy resume text into structured signals for matching and
+recommendation.
+Each stage has a clear input, output, and responsibility.
+
+\subsection{Resume preprocessing}
+
+We clean the raw text and split it into semantic sections
+(\textit{Skills}, \textit{Experience}, \textit{Education},
+\textit{Projects}, \textit{Summary}, and \textit{Other}) using ordered
+regex patterns with line-start anchor checks.
+The anchor check matters: a phrase like ``hands on \textit{experience} in
+deployment'' should not trigger a new Experience block.
+Each section's text is then tokenized into line- or bullet-level
+fragments, which helps with paragraph-heavy resumes.
+The system also handles PDF, DOCX, and image uploads directly via
+\texttt{pdfplumber}, \texttt{python-docx}, and Tesseract OCR.
+
+\subsection{Agent 1: Resume Parser}
+
+Agent~1 extracts skills using multi-word phrase matching against the
+1,008-entry skill dictionary.
+We chose dictionary matching over free-form NLP because it reliably
+captures compound skills like \textit{Apache Spark} and \textit{Natural
+Language Processing} as single units.
+We did consider LLM-based extraction, but opted for the dictionary
+approach at this stage to keep the pipeline fast and interpretable across
+9,000 resumes; LLM-assisted extraction is a planned extension.
+We use spaCy (\texttt{en\_core\_web\_sm}) for sentence segmentation and
+tokenization before the dictionary lookup.
+
+Each detected skill gets a weighted score:
+\[
+  s \;=\; \text{frequency} \;\times\; w_{\text{section}} \;\times\; r_{\text{recency}}.
+\]
+Section weights reflect how much each part of a resume should count:
+Skills~(1.0), Experience~(0.8), Projects~(0.7), Education~(0.5),
+Other~(0.4).
+The recency multiplier only applies to the Experience section and decays
+linearly with the age of each job block:
+\[
+  r \;=\; \max\!\bigl(0.40,\;1.0 - 0.15 \times \Delta y\bigr),
+\]
+where $\Delta y$ is years since the job ended.
+A current role gets $r = 1.0$; a role ending five years ago gets
+$r = 0.40$ (floor).
+This helps prevent older experience from affecting the candidate profile too much.
+
+The parser also extracts structured project entries (name, tech stack,
+description) as a separate output, which are preserved through
+normalization and shown in the front-end.
+
+\subsection{Agent 2: Skill Normalizer}
+
+Agent~2 resolves every extracted skill to its canonical form and sums the
+scores of aliases that map to the same canonical:
+\[
+  \hat{s}[\text{canon}] \;\mathrel{+}=\; s.
+\]
+Each canonical skill also gets a category tag (\textit{Programming
+Language}, \textit{Cloud Platform}, \textit{ML Framework}, etc.).
+The output is a \texttt{NormalizedProfile} with three fields:
+\texttt{skill\_scores}, \texttt{skill\_categories}, and
+\texttt{projects}.
+
+Normalization does two things: it reduces sparsity in the skill feature
+space, and it makes sure downstream matching works on consistent units.
+Without this step, a candidate who writes \textit{PyTorch} and one who
+writes \textit{torch} would have non-overlapping skill sets despite
+identical capabilities.
+
+\subsection{Clustering and cluster profiling}
+
+We use clustering for two main reasons.
+First, each cluster produces a profile (a distribution of top skills and
+category frequencies) that describes a group of similar candidate profiles.
+Second, cluster assignment feeds a small bonus ($+0.05$) into the
+role-matching score when a candidate's cluster aligns with the cluster
+associated with a target JD.
+
+We run K-Means with $k = 9$, selected via the Elbow method and matched to
+the 9 ground-truth IT categories in the dataset.
+We also run Agglomerative clustering with Ward linkage at the same $k$ as
+a complementary view.
+Vectors are L2-normalized before clustering.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/cluster_scatter.png}
+\caption{Scatter plot of the 6,300 training resumes projected onto two
+PCA dimensions and colored by K-Means cluster assignment ($k=9$,
+silhouette $= 0.245$). Stars mark cluster centroids. Moderate separation
+reflects the cross-domain skill overlap common in IT professionals.}
+\label{fig:clusters}
+\end{figure}
+
+\subsection{Association rule mining}
+
+Within each cluster, we treat resumes as skill transactions and run
+Apriori-based association rule mining~\cite{agrawal1994,han2007}.
+We mined rules with $\text{support} \geq 0.15$,
+$\text{confidence} \geq 0.50$, and $\text{lift} \geq 1.2$, with a maximum
+itemset length of three.
+We evaluated both Apriori and FP-Growth; we chose Apriori for its
+interpretability and because it was fast enough at this dataset scale.
+The pipeline produced 1,800 rules across the 9 clusters.
+The output is a per-skill lift index (\texttt{lift\_idx}) that captures
+how strongly each skill co-occurs with high-value skill sets in its cluster.
+
+This index drives the gap-recommendation component.
+Not all missing skills are equally important: a skill that co-occurs with
+many high-value combinations and has high lift in the candidate's cluster
+should surface before one that is simply absent from the profile.
+
+\subsection{Agent 3: Role matching and gap analysis}
+
+Agent~3 scores each of the 25 JDs against the candidate's normalized
+profile using IDF-weighted overlap.
+Rare skills get higher IDF weight, so matching on a niche skill counts
+for more than matching on a common one:
+\[
+  \text{IDF}(s) = \log\!\Bigl(\tfrac{N}{1 + \mathrm{df}(s)}\Bigr),
+\]
+\[
+  \delta(s) = 0.5 + 0.5 \cdot \min(\hat{s},\, 2.0).
+\]
+Required and preferred skill scores are computed separately and combined:
+\[
+  \text{Score} = 0.7 \cdot S_{\text{required}} + 0.3 \cdot S_{\text{preferred}},
+\]
+with an additional $+0.08$ for category alignment and $+0.05$ for cluster
+alignment.
+
+The gap component identifies missing skills for the best-matched JD and
+re-ranks them using cluster frequency and \texttt{lift\_idx}.
+This step is implemented and has been tested in preliminary experiments;
+completing the full ablation study is the main remaining task.
+
+\begin{table}[t]
+\centering
+\caption{Skill scoring formula and section weights (Agent~1), and the
+role-matching score combination (Agent~3).}
+\label{fig:scoring}
+\small
+\begin{tabular}{lc}
+\toprule
+\multicolumn{2}{l}{$s = \text{freq} \times w_{\text{section}} \times r_{\text{recency}}$} \\
+\midrule
+\textbf{Section} & \textbf{Weight $w$} \\
+\midrule
+Skills     & 1.0 \\
+Experience & 0.8 \\
+Projects   & 0.7 \\
+Education  & 0.5 \\
+Other      & 0.4 \\
+\midrule
+\multicolumn{2}{l}{$\text{Score} = 0.7 \cdot S_{\text{req}} + 0.3 \cdot S_{\text{pref}}$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ---------------------------------------------------------------
+\section{Experiment Design}
+% ---------------------------------------------------------------
+
+Our main experimental question is whether structured parsing and
+normalization actually improve candidate--role ranking compared to a
+flat-text baseline, and whether the gap-recommendation logic surfaces
+more useful missing skills than a random strategy.
+
+\subsection{Baseline}
+
+The baseline uses TF-IDF vectorization ($\text{max\_features} = 5{,}000$)
+and cosine similarity between raw, unsegmented resume text and the
+concatenated required-plus-preferred skill text of each JD.
+No section awareness, alias resolution, recency weighting, or cluster
+bonuses are applied.
+This is a common approach in practice and gives us a fair, well-understood
+comparison point~\cite{manning2008}.
+
+\subsection{Evaluation metrics}
+
+\begin{itemize}[leftmargin=1.2em, itemsep=2pt]
+  \item \textbf{Precision@K} for $K \in \{1, 3, 5, 10\}$: whether the
+    correct role category appears in the top-$K$ ranked positions.
+  \item \textbf{Kendall $\tau$ and Spearman $\rho$}: how much the
+    proposed and baseline rankings agree, computed over all 2,700 test
+    resumes.
+  \item \textbf{Silhouette score}: internal clustering quality for
+    K-Means and hierarchical clustering~\cite{rousseeuw1987}.
+  \item \textbf{Gap coverage improvement}: how much coverage improves
+    when the top recommended skills are added versus randomly chosen
+    missing skills, measured over all 2,700 test candidates.
+\end{itemize}
+
+\subsection{Procedure}
+
+We use the training data to build the skill dictionary index, fit IDF
+statistics, construct cluster profiles, and mine association rules.
+These structures are then frozen, and the test set of 2,700 resumes is
+used for all ranking and clustering evaluations.
+No training data leaks into evaluation.
+
+At this milestone, the initial ranking, clustering, and gap-coverage
+evaluations are complete.
+The second half of the project will run ablation studies, break down
+performance per job category, and look at specific resume--role pairs
+to understand where the system works well and where it still struggles.
+
+% ---------------------------------------------------------------
+\section{Results}
+% ---------------------------------------------------------------
+
+Table~\ref{tab:results} shows Precision@K on the 2,700 test resumes.
+Our system outperforms the TF-IDF baseline at every cutoff, with the
+biggest gains at lower values of $K$ ($+16.4\%$ at P@1, $+38.4\%$ at
+P@5).
+This matters most in practice: top-ranked recommendations get the most
+attention, so improving P@1 and P@3 directly means fewer irrelevant
+candidates surfacing first.
+
+\begin{table}[t]
+\centering
+\caption{Ranking performance on the held-out test set (2,700 resumes).
+$\Delta$ is relative improvement over the TF-IDF baseline.}
+\label{tab:results}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Metric} & \textbf{SkillMatch AI} & \textbf{TF-IDF} & \textbf{$\Delta$} \\
+\midrule
+P@1  & 27.0\% & 23.2\% & $+16.4\%$ \\
+P@3  & 24.9\% & 19.9\% & $+25.1\%$ \\
+P@5  & 22.7\% & 16.4\% & $+38.4\%$ \\
+P@10 & 16.4\% & 12.1\% & $+35.6\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Clustering quality is moderate: K-Means achieves a silhouette score of
+0.245 and hierarchical clustering achieves 0.224.
+Scores in this range are fairly typical for high-dimensional skill vectors
+where IT professionals often have cross-domain skills~\cite{priyanka2024}.
+The clusters are still useful though: they produce interpretable groups of
+similar candidate profiles and provide the cluster-alignment bonus that
+contributes to the ranking gains above.
+
+Ranking-agreement statistics (Kendall $\tau = 0.387$, Spearman
+$\rho = 0.485$) show moderate divergence from the TF-IDF baseline.
+This tells us the system is not just reproducing baseline rankings with
+small tweaks; structured parsing and normalization are changing the
+ordering in meaningful ways.
+
+\textbf{Gap recommendation validation.}
+We compared two strategies for selecting missing skills to recommend: our
+lift-and-cluster-frequency-ranked list versus a random selection of the
+same number of missing skills.
+Averaged over all 2,700 test candidates, the top recommended skills
+produce a mean coverage improvement of $0.251$, compared to $0.028$ for
+random selection, which is a $9.1\times$ improvement.
+This suggests that the association-rule-based prioritization is helping
+point candidates toward more impactful missing skills for their target
+role and cluster.
+
+\begin{table}[t]
+\centering
+\caption{Project progress at the midpoint.}
+\label{tab:progress}
+\begin{tabular}{lp{0.44\columnwidth}}
+\toprule
+\textbf{Component} & \textbf{Status} \\
+\midrule
+Data preprocessing      & Complete \\
+Resume parsing          & Complete \\
+Skill normalization     & Complete \\
+Clustering              & Complete \\
+Baseline evaluation     & Complete \\
+Role matching           & Preliminary complete \\
+Gap prioritization      & Preliminary complete \\
+Ablation studies        & Pending \\
+Per-category analysis   & Pending \\
+Error analysis          & Pending \\
+Web UI evaluation       & Pending \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:progress} summarizes where things stand at the halfway point.
+The data and algorithmic core is done; the second half of the project
+focuses on validation depth, interpretability analysis, and the
+end-to-end user-facing evaluation.
+
+% ---------------------------------------------------------------
+\section{Discussion}
+% ---------------------------------------------------------------
+
+One clear strength of the system is how readable its decisions are.
+Instead of collapsing resume--job similarity into a single opaque score,
+the pipeline makes a sequence of auditable steps: section-aware
+extraction, canonical normalization, cluster assignment, and rule-based
+gap prioritization.
+This makes it much easier to explain why a candidate matches a role
+and which skills they should focus on next, which matters in hiring
+contexts where decisions need to be justified~\cite{gan2023}.
+
+The ranking results suggest that both parts of the structured pipeline
+contribute.
+Section-aware weighting gives more credit to skills listed prominently,
+and canonical normalization reduces the mismatch caused by alias variation.
+Together, these account for a consistent 16--38\% relative improvement
+over TF-IDF across all evaluated cutoffs.
+
+The gap validation result ($9.1\times$ over random) is encouraging.
+It shows that association rule mining over cluster-specific skill
+transactions surfaces more strategic recommendations, not just the most
+common missing skills.
+For example, in the Java Developer cluster, REST and Maven are ranked
+highest because they co-occur with nearly 80\% of high-scoring Java
+profiles, a signal that random selection would miss entirely.
+
+At the same time, there are still some limitations and open questions for
+the second half.
+One thing we still need to test carefully is how sensitive the results are
+to our design choices (section weights, recency decay rate, the 70/30
+scoring split), since these are currently heuristic.
+Ablation studies will tell us how much each one actually matters.
+The skill dictionary covers 1,008 canonical entries but cannot anticipate
+every emerging tool or niche alias, so extraction quality will vary for
+less common technologies.
+Clustering quality is also moderate at 0.245 silhouette; future work
+could explore learned skill embeddings~\cite{mikolov2013} or topic models
+as richer feature representations.
+Finally, the web interface has been built but not yet formally evaluated
+as an end-to-end user experience, which is a key deliverable for the
+final report.
+
+% ---------------------------------------------------------------
+\section{Conclusion}
+% ---------------------------------------------------------------
+
+This progress report described SkillMatch AI, a multi-agent system we
+built to tackle two real problems in resume screening: inconsistent skill
+expression and the loss of document structure in flat-text approaches.
+At the halfway point, the current pipeline is running on 2,700 held-out
+resumes and beating the TF-IDF baseline at every Precision@K cutoff, with
+gap recommendations that are $9.1\times$ more useful than random selection.
+The second half of the project will focus on ablation studies, per-category
+breakdowns, qualitative case studies, and a formal web interface evaluation.
+The results so far provide encouraging support for the core idea: structure
+and normalization genuinely improve both accuracy and interpretability in
+resume--job matching.
+
+\balance
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\end{document}

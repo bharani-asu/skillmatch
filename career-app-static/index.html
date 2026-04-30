@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en" class="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
@@ -10,11 +10,167 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+      (function () {
+        var storedTheme = null;
+        try {
+          storedTheme = localStorage.getItem("skillmatch-theme");
+        } catch (error) {}
+        var theme = storedTheme === "dark" || storedTheme === "light" ? storedTheme : "light";
+        document.documentElement.classList.remove("light", "dark");
+        document.documentElement.classList.add(theme);
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+    <style>
+      html.light {
+        color-scheme: light;
+        --button-outline: rgba(15, 23, 42, 0.08);
+        --badge-outline: rgba(15, 23, 42, 0.08);
+        --opaque-button-border-intensity: -14;
+        --elevate-1: rgba(255, 255, 255, 0.92);
+        --elevate-2: rgba(148, 163, 184, 0.18);
+        --background: 210 33% 98%;
+        --foreground: 222 47% 12%;
+        --border: 214 32% 89%;
+        --card: 0 0% 100%;
+        --card-foreground: 222 47% 12%;
+        --card-border: 214 32% 89%;
+        --sidebar: 210 40% 96%;
+        --sidebar-foreground: 222 47% 12%;
+        --sidebar-border: 214 32% 86%;
+        --sidebar-primary: 221 83% 53%;
+        --sidebar-primary-foreground: 0 0% 100%;
+        --sidebar-accent: 210 40% 94%;
+        --sidebar-accent-foreground: 222 47% 12%;
+        --sidebar-ring: 221 83% 53%;
+        --popover: 0 0% 100%;
+        --popover-foreground: 222 47% 12%;
+        --popover-border: 214 32% 89%;
+        --primary: 221 83% 53%;
+        --primary-foreground: 0 0% 100%;
+        --secondary: 210 40% 95%;
+        --secondary-foreground: 222 47% 12%;
+        --muted: 210 40% 96%;
+        --muted-foreground: 215 20% 38%;
+        --accent: 210 40% 94%;
+        --accent-foreground: 222 47% 12%;
+        --destructive: 0 72% 51%;
+        --destructive-foreground: 0 0% 100%;
+        --input: 214 32% 91%;
+        --ring: 221 83% 53%;
+        --chart-1: 221 83% 53%;
+        --chart-2: 199 89% 48%;
+        --chart-3: 142 71% 40%;
+        --chart-4: 38 92% 50%;
+        --chart-5: 0 72% 51%;
+        --shadow-2xs: 0px 1px 2px 0px hsl(222 47% 12% / 0.05);
+        --shadow-xs: 0px 1px 3px 0px hsl(222 47% 12% / 0.08);
+        --shadow-sm: 0px 6px 18px -10px hsl(221 39% 11% / 0.16);
+        --shadow: 0px 12px 30px -16px hsl(221 39% 11% / 0.14);
+        --shadow-md: 0px 18px 38px -20px hsl(221 39% 11% / 0.16);
+        --shadow-lg: 0px 24px 48px -24px hsl(221 39% 11% / 0.18);
+        --shadow-xl: 0px 32px 64px -28px hsl(221 39% 11% / 0.22);
+        --shadow-2xl: 0px 40px 90px -34px hsl(221 39% 11% / 0.24);
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(circle at top left, rgba(59, 130, 246, 0.14), transparent 34%),
+          radial-gradient(circle at top right, rgba(16, 185, 129, 0.12), transparent 28%);
+        z-index: 0;
+      }
+
+      #root,
+      #theme-toggle {
+        position: relative;
+        z-index: 1;
+      }
+
+      #theme-toggle {
+        position: fixed;
+        top: 14px;
+        right: 18px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid hsl(var(--border));
+        border-radius: 999px;
+        background: hsl(var(--card) / 0.92);
+        color: hsl(var(--foreground));
+        box-shadow: var(--shadow-sm);
+        backdrop-filter: blur(12px);
+        padding: 10px 14px;
+        font: 600 12px/1 Inter, sans-serif;
+      }
+
+      #theme-toggle:hover {
+        background: hsl(var(--accent));
+      }
+
+      #theme-toggle:focus-visible {
+        outline: 2px solid hsl(var(--ring));
+        outline-offset: 2px;
+      }
+
+      #theme-toggle-icon {
+        font-size: 14px;
+        line-height: 1;
+      }
+
+      @media (max-width: 640px) {
+        #theme-toggle {
+          top: auto;
+          bottom: 14px;
+          right: 14px;
+          padding: 9px 12px;
+        }
+      }
+    </style>
     <script type="module" crossorigin src="./assets/index-DSsGtbA1.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-DTtYguQY.css">
   </head>
   <body>
     <div id="root"></div>
+    <button id="theme-toggle" type="button" aria-label="Toggle color theme">
+      <span id="theme-toggle-icon" aria-hidden="true">☀</span>
+      <span id="theme-toggle-label">Light mode</span>
+    </button>
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var button = document.getElementById("theme-toggle");
+        var icon = document.getElementById("theme-toggle-icon");
+        var label = document.getElementById("theme-toggle-label");
+
+        function getTheme() {
+          return root.classList.contains("dark") ? "dark" : "light";
+        }
+
+        function renderTheme(theme) {
+          root.classList.remove("light", "dark");
+          root.classList.add(theme);
+          root.dataset.theme = theme;
+          button.setAttribute("aria-pressed", String(theme === "light"));
+          icon.textContent = theme === "light" ? "☀" : "☾";
+          label.textContent = theme === "light" ? "Light mode" : "Dark mode";
+        }
+
+        renderTheme(getTheme());
+
+        button.addEventListener("click", function () {
+          var nextTheme = getTheme() === "light" ? "dark" : "light";
+          renderTheme(nextTheme);
+          try {
+            localStorage.setItem("skillmatch-theme", nextTheme);
+          } catch (error) {}
+        });
+      })();
+    </script>
   <script data-pplx-inline-edit>
 (function(){
   if(window===window.top)return;

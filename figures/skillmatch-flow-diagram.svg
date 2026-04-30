@@ -1,0 +1,172 @@
+<svg width="1800" height="560" viewBox="0 0 1800 560" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+  <title id="title">SkillMatch AI Pipeline Flow</title>
+  <desc id="desc">A polished flow diagram showing resume input, three agents, clustering and association rules, and final output.</desc>
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1800" y2="560" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F6FAFF"/>
+      <stop offset="0.55" stop-color="#FCF8FF"/>
+      <stop offset="1" stop-color="#FFF8F1"/>
+    </linearGradient>
+    <linearGradient id="lineGrad" x1="120" y1="0" x2="1680" y2="0" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2F80ED"/>
+      <stop offset="0.25" stop-color="#5B5CE6"/>
+      <stop offset="0.5" stop-color="#8E33D4"/>
+      <stop offset="0.75" stop-color="#12C48B"/>
+      <stop offset="1" stop-color="#FF8A00"/>
+    </linearGradient>
+
+    <linearGradient id="card1" x1="0" y1="0" x2="250" y2="150" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#EDF6FF"/>
+      <stop offset="1" stop-color="#D8ECFF"/>
+    </linearGradient>
+    <linearGradient id="card2" x1="0" y1="0" x2="250" y2="150" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F0F1FF"/>
+      <stop offset="1" stop-color="#E1E4FF"/>
+    </linearGradient>
+    <linearGradient id="card3" x1="0" y1="0" x2="250" y2="150" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F7EEFF"/>
+      <stop offset="1" stop-color="#EFDFFF"/>
+    </linearGradient>
+    <linearGradient id="card4" x1="0" y1="0" x2="250" y2="150" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF0F7"/>
+      <stop offset="1" stop-color="#FFE2EE"/>
+    </linearGradient>
+    <linearGradient id="card5" x1="0" y1="0" x2="280" y2="150" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#EAFBF5"/>
+      <stop offset="1" stop-color="#D7F6EA"/>
+    </linearGradient>
+    <linearGradient id="card6" x1="0" y1="0" x2="310" y2="150" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF4E8"/>
+      <stop offset="1" stop-color="#FFE6C9"/>
+    </linearGradient>
+
+    <filter id="shadow" x="-30%" y="-50%" width="160%" height="220%">
+      <feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#102A43" flood-opacity="0.12"/>
+    </filter>
+    <filter id="softShadow" x="-20%" y="-40%" width="140%" height="180%">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#102A43" flood-opacity="0.10"/>
+    </filter>
+
+    <marker id="arrow" markerWidth="14" markerHeight="14" refX="10" refY="7" orient="auto">
+      <path d="M1 1L11 7L1 13V1Z" fill="url(#lineGrad)"/>
+    </marker>
+
+    <style>
+      .title { font: 700 34px 'Inter', 'Segoe UI', sans-serif; fill: #102A43; }
+      .subtitle { font: 500 16px 'Inter', 'Segoe UI', sans-serif; fill: #486581; }
+      .kicker { font: 700 15px 'Inter', 'Segoe UI', sans-serif; letter-spacing: 0.08em; text-transform: uppercase; }
+      .heading { font: 700 27px 'Inter', 'Segoe UI', sans-serif; fill: #1F2937; }
+      .body { font: 500 18px 'Inter', 'Segoe UI', sans-serif; fill: #334E68; }
+      .mini { font: 600 15px 'Inter', 'Segoe UI', sans-serif; fill: #486581; }
+      .pill { font: 700 13px 'Inter', 'Segoe UI', sans-serif; fill: #0F172A; }
+    </style>
+  </defs>
+
+  <rect width="1800" height="560" rx="32" fill="url(#bg)"/>
+  <circle cx="180" cy="96" r="120" fill="#DCEEFF" opacity="0.45"/>
+  <circle cx="1645" cy="470" r="140" fill="#FFEACD" opacity="0.55"/>
+  <circle cx="965" cy="80" r="80" fill="#F4E6FF" opacity="0.45"/>
+
+  <text x="90" y="74" class="title">SkillMatch AI Career Matching Pipeline</text>
+  <text x="90" y="105" class="subtitle">Resume understanding, skill normalization, market intelligence, and role-gap recommendations in one flow.</text>
+
+  <path d="M160 290H1640" stroke="url(#lineGrad)" stroke-width="8" stroke-linecap="round" marker-end="url(#arrow)"/>
+
+  <g filter="url(#shadow)" transform="translate(70 205)">
+    <rect width="250" height="150" rx="28" fill="url(#card1)" stroke="#2F80ED" stroke-width="4"/>
+    <rect x="20" y="20" width="54" height="54" rx="16" fill="#FFFFFF" opacity="0.92"/>
+    <path d="M36 34H58C64.6 34 70 39.4 70 46V60C70 66.6 64.6 72 58 72H36C29.4 72 24 66.6 24 60V46C24 39.4 29.4 34 36 34Z" stroke="#2F80ED" stroke-width="3"/>
+    <path d="M30 49H64" stroke="#2F80ED" stroke-width="3" stroke-linecap="round"/>
+    <path d="M30 57H52" stroke="#2F80ED" stroke-width="3" stroke-linecap="round"/>
+    <text x="24" y="102" class="kicker" fill="#2F80ED">Input</text>
+    <text x="24" y="131" class="heading">Resume Upload</text>
+    <text x="24" y="156" class="body">PDF, DOCX, image,</text>
+    <text x="24" y="179" class="body">or plain text resume</text>
+  </g>
+
+  <g filter="url(#shadow)" transform="translate(370 205)">
+    <rect width="250" height="150" rx="28" fill="url(#card2)" stroke="#4C5CFF" stroke-width="4"/>
+    <rect x="20" y="20" width="54" height="54" rx="16" fill="#FFFFFF" opacity="0.92"/>
+    <path d="M34 37H60" stroke="#4C5CFF" stroke-width="3" stroke-linecap="round"/>
+    <path d="M34 49H60" stroke="#4C5CFF" stroke-width="3" stroke-linecap="round"/>
+    <path d="M34 61H52" stroke="#4C5CFF" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="58" cy="60" r="8" fill="#C7D2FE"/>
+    <text x="24" y="102" class="kicker" fill="#4C5CFF">Agent 1</text>
+    <text x="24" y="131" class="heading">Resume Parser</text>
+    <text x="24" y="156" class="body">Extracts skills, education,</text>
+    <text x="24" y="179" class="body">experience, and job titles</text>
+  </g>
+
+  <g filter="url(#shadow)" transform="translate(670 205)">
+    <rect width="250" height="150" rx="28" fill="url(#card3)" stroke="#8E33D4" stroke-width="4"/>
+    <rect x="20" y="20" width="54" height="54" rx="16" fill="#FFFFFF" opacity="0.92"/>
+    <path d="M33 61L44 50L52 58L64 44" stroke="#8E33D4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="33" cy="61" r="4" fill="#8E33D4"/>
+    <circle cx="44" cy="50" r="4" fill="#8E33D4"/>
+    <circle cx="52" cy="58" r="4" fill="#8E33D4"/>
+    <circle cx="64" cy="44" r="4" fill="#8E33D4"/>
+    <text x="24" y="102" class="kicker" fill="#8E33D4">Agent 2</text>
+    <text x="24" y="131" class="heading">Skill Normalizer</text>
+    <text x="24" y="156" class="body">Maps aliases to canonical</text>
+    <text x="24" y="179" class="body">skills and deduplicates them</text>
+  </g>
+
+  <g filter="url(#shadow)" transform="translate(970 205)">
+    <rect width="250" height="150" rx="28" fill="url(#card4)" stroke="#FF2D87" stroke-width="4"/>
+    <rect x="20" y="20" width="54" height="54" rx="16" fill="#FFFFFF" opacity="0.92"/>
+    <circle cx="37" cy="48" r="7" fill="#FF9AC5"/>
+    <circle cx="56" cy="42" r="7" fill="#FF6AA8"/>
+    <circle cx="56" cy="61" r="7" fill="#FF2D87"/>
+    <path d="M90 46h28" stroke="#FF2D87" stroke-width="4" stroke-linecap="round"/>
+    <path d="M104 32v28" stroke="#FF2D87" stroke-width="4" stroke-linecap="round"/>
+    <text x="24" y="102" class="kicker" fill="#FF2D87">Mining</text>
+    <text x="24" y="131" class="heading">Clustering + Rules</text>
+    <text x="24" y="156" class="body">Learns skill groups and</text>
+    <text x="24" y="179" class="body">co-occurring market patterns</text>
+  </g>
+
+  <g filter="url(#shadow)" transform="translate(1270 205)">
+    <rect width="280" height="150" rx="28" fill="url(#card5)" stroke="#12C48B" stroke-width="4"/>
+    <rect x="20" y="20" width="54" height="54" rx="16" fill="#FFFFFF" opacity="0.92"/>
+    <path d="M35 62C35 49 45 39 58 39" stroke="#12C48B" stroke-width="3" stroke-linecap="round"/>
+    <path d="M58 39C66 39 72 45 72 53C72 66 61 72 49 72" stroke="#12C48B" stroke-width="3" stroke-linecap="round"/>
+    <path d="M38 66L48 56L55 63L69 49" stroke="#12C48B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="24" y="102" class="kicker" fill="#12C48B">Agent 3</text>
+    <text x="24" y="131" class="heading">Role Match + Gap</text>
+    <text x="24" y="156" class="body">Ranks jobs and prioritizes</text>
+    <text x="24" y="179" class="body">what the candidate should learn</text>
+  </g>
+
+  <g filter="url(#shadow)" transform="translate(1600 205)">
+    <rect width="260" height="150" rx="28" fill="url(#card6)" stroke="#FF8A00" stroke-width="4"/>
+    <rect x="20" y="20" width="54" height="54" rx="16" fill="#FFFFFF" opacity="0.92"/>
+    <path d="M35 64H63" stroke="#FF8A00" stroke-width="3" stroke-linecap="round"/>
+    <path d="M35 54H57" stroke="#FF8A00" stroke-width="3" stroke-linecap="round"/>
+    <path d="M35 44H49" stroke="#FF8A00" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="63" cy="44" r="4" fill="#FF8A00"/>
+    <circle cx="57" cy="54" r="4" fill="#FF8A00"/>
+    <circle cx="49" cy="64" r="4" fill="#FF8A00"/>
+    <text x="24" y="102" class="kicker" fill="#FF8A00">Output</text>
+    <text x="24" y="131" class="heading">Recommended Roles</text>
+    <text x="24" y="156" class="body">Top matches, confidence,</text>
+    <text x="24" y="179" class="body">and targeted skill-gap insights</text>
+  </g>
+
+  <g filter="url(#softShadow)">
+    <rect x="550" y="400" width="700" height="88" rx="20" fill="#FFFFFF" fill-opacity="0.72" stroke="#D9E2EC"/>
+    <text x="585" y="436" class="mini">Core methods:</text>
+    <rect x="700" y="414" width="118" height="30" rx="15" fill="#E8F1FF"/>
+    <text x="729" y="434" class="pill">spaCy + regex</text>
+    <rect x="832" y="414" width="146" height="30" rx="15" fill="#EEE8FF"/>
+    <text x="856" y="434" class="pill">skill dictionary</text>
+    <rect x="992" y="414" width="118" height="30" rx="15" fill="#FCE8F3"/>
+    <text x="1023" y="434" class="pill">K-Means</text>
+    <rect x="1124" y="414" width="120" height="30" rx="15" fill="#E7FBF3"/>
+    <text x="1151" y="434" class="pill">Apriori rules</text>
+    <rect x="736" y="450" width="160" height="30" rx="15" fill="#FFF0DE"/>
+    <text x="760" y="470" class="pill">IDF-weighted match</text>
+    <rect x="910" y="450" width="154" height="30" rx="15" fill="#EAFBF5"/>
+    <text x="939" y="470" class="pill">gap prioritization</text>
+  </g>
+</svg>
